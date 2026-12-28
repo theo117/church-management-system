@@ -1,4 +1,4 @@
-import { mockData } from "./state.js";
+import { canView, mockData } from "./state.js";
 import { apiEndpoints, apiRequest, getApiBaseUrl } from "./api.js";
 import { renderSimpleList, escapeHtml } from "./ui.js";
 import { normalizeDonations } from "./donations.js";
@@ -180,7 +180,9 @@ function renderDashboardPanelContent(key, root, records) {
 }
 
 function updateDashboardStatus() {
-  const states = Object.values(dashboardResources);
+  const states = Object.keys(dashboardResources)
+    .filter(canView)
+    .map((key) => dashboardResources[key]);
   const loading = states.some((state) =>
     ["idle", "loading"].includes(state.phase),
   );
@@ -264,7 +266,7 @@ export async function loadDashboardResource(key) {
 
 export async function refreshDashboard() {
   return Promise.allSettled(
-    Object.keys(dashboardPanels).map(loadDashboardResource),
+    Object.keys(dashboardPanels).filter(canView).map(loadDashboardResource),
   );
 }
 

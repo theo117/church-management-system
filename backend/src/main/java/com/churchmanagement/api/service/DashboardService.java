@@ -35,6 +35,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -76,19 +77,21 @@ public class DashboardService {
         this.reportMetricRepository = reportMetricRepository;
     }
 
-    public List<KpiResponse> kpis() {
-        long activeMembers = memberRepository.countByStatusIgnoreCase("active");
+    public List<KpiResponse> kpis(boolean includeGiving) {
+        long activeMembers = memberRepository.countByStatusIgnoreCaseAndApprovedTrue("active");
         List<AttendanceTrendPoint> trend = attendanceTrendPointRepository.findAllByOrderByWeekOrderAsc();
         int averageAttendance = trend.isEmpty() ? 0 : (int) Math.round(trend.stream().mapToInt(AttendanceTrendPoint::getValue).average().orElse(0));
-        BigDecimal monthlyGiving = donationRepository.findAll().stream().map(Donation::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
         int activeVolunteers = attendanceServiceRepository.findAll().stream().mapToInt(a -> a.getVolunteers() == null ? 0 : a.getVolunteers()).sum();
 
-        return List.of(
-            new KpiResponse("Active Members", formatInteger(activeMembers)),
-            new KpiResponse("Avg Weekly Attendance", formatInteger(averageAttendance)),
-            new KpiResponse("Monthly Giving", formatCurrency(monthlyGiving)),
-            new KpiResponse("Active Volunteers", formatInteger(activeVolunteers))
-        );
+        List<KpiResponse> kpis = new ArrayList<>();
+        kpis.add(new KpiResponse("Active Members", formatInteger(activeMembers)));
+        kpis.add(new KpiResponse("Avg Weekly Attendance", formatInteger(averageAttendance)));
+        if (includeGiving) {
+            BigDecimal monthlyGiving = donationRepository.findAll().stream().map(Donation::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+            kpis.add(new KpiResponse("Monthly Giving", formatCurrency(monthlyGiving)));
+        }
+        kpis.add(new KpiResponse("Active Volunteers", formatInteger(activeVolunteers)));
+        return kpis;
     }
 
     public List<Integer> attendanceTrend() {

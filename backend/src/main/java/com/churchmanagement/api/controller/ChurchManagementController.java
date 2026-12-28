@@ -16,7 +16,7 @@ import com.churchmanagement.api.dto.UpcomingEventResponse;
 import com.churchmanagement.api.dto.VolunteerResponse;
 import com.churchmanagement.api.dto.VolunteerUpsertRequest;
 import com.churchmanagement.api.service.DashboardService;
-import org.springframework.web.bind.annotation.CrossOrigin;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,7 +30,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "*")
 public class ChurchManagementController {
 
     private final DashboardService dashboardService;
@@ -40,8 +39,8 @@ public class ChurchManagementController {
     }
 
     @GetMapping("/dashboard/kpis")
-    public List<KpiResponse> getKpis() {
-        return dashboardService.kpis();
+    public List<KpiResponse> getKpis(HttpServletRequest request) {
+        return dashboardService.kpis(!request.isUserInRole("MEMBER"));
     }
 
     @GetMapping("/dashboard/attendance-trend")

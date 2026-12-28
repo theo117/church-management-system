@@ -4,43 +4,83 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Church Management Login</title>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<div class="login-card">
+<main class="login-card">
 
     <h1>Church Management</h1>
 
-    <form id="loginForm">
+    <p id="authNotice" class="auth-notice" role="status" hidden></p>
 
-        <input
-            id="email"
-            aria-label="Email"
-            autocomplete="username"
-            type="email"
-            placeholder="Email"
-            required>
+    <section data-auth-view="login" aria-labelledby="loginHeading">
+        <h2 id="loginHeading" tabindex="-1">Sign in</h2>
+        <form id="loginForm" class="auth-form">
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="username" maxlength="254" required>
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" required>
+            <button type="submit" class="primary-btn">Sign In</button>
+        </form>
+        <p id="loginError" class="form-feedback" role="alert" aria-live="polite"></p>
+        <p class="auth-links" data-needs-email hidden>
+            <button type="button" class="link-btn" data-show-view="forgot">Forgot password?</button>
+            <button type="button" class="link-btn" data-show-view="register">Create account</button>
+        </p>
+    </section>
 
-        <input
-            id="password"
-            aria-label="Password"
-            autocomplete="current-password"
-            type="password"
-            placeholder="Password"
-            required>
+    <section data-auth-view="register" aria-labelledby="registerHeading" hidden>
+        <h2 id="registerHeading" tabindex="-1">Create account</h2>
+        <p class="muted-note">We will email you a link to choose your password. An administrator then approves your account.</p>
+        <form id="registerForm" class="auth-form">
+            <label for="registerName">Full name</label>
+            <input id="registerName" type="text" autocomplete="name" maxlength="100" required>
+            <label for="registerEmail">Email</label>
+            <input id="registerEmail" type="email" autocomplete="email" maxlength="254" required>
+            <button type="submit" class="primary-btn">Email Me a Link</button>
+        </form>
+        <p class="auth-links">
+            <button type="button" class="link-btn" data-show-view="login">Back to sign in</button>
+        </p>
+    </section>
 
-        <button type="submit" class="primary-btn">
-            Sign In
-        </button>
+    <section data-auth-view="forgot" aria-labelledby="forgotHeading" hidden>
+        <h2 id="forgotHeading" tabindex="-1">Reset your password</h2>
+        <form id="forgotForm" class="auth-form">
+            <label for="forgotEmail">Email</label>
+            <input id="forgotEmail" type="email" autocomplete="email" maxlength="254" required>
+            <button type="submit" class="primary-btn">Email Me a Link</button>
+        </form>
+        <p class="auth-links">
+            <button type="button" class="link-btn" data-show-view="login">Back to sign in</button>
+        </p>
+    </section>
 
-    </form>
+    <section data-auth-view="set-password" aria-labelledby="setPasswordHeading" hidden>
+        <h2 id="setPasswordHeading" tabindex="-1">Choose your password</h2>
+        <form id="setPasswordForm" class="auth-form">
+            <label for="newPassword">New password (at least 10 characters)</label>
+            <input id="newPassword" type="password" autocomplete="new-password" required>
+            <label for="confirmPassword">Repeat password</label>
+            <input id="confirmPassword" type="password" autocomplete="new-password" required>
+            <button type="submit" class="primary-btn">Save Password</button>
+        </form>
+        <p class="auth-links">
+            <button type="button" class="link-btn" data-show-view="login">Back to sign in</button>
+        </p>
+    </section>
 
-    <p id="loginError" class="form-feedback" role="alert" aria-live="polite"></p>
+    <div id="googleSignIn" hidden>
+        <p class="auth-divider"><span>or</span></p>
+        <div id="googleButton"></div>
+    </div>
 
-</div>
+</main>
 
 <script type="module" src="login.js"></script>
 

@@ -19,6 +19,7 @@ The project demonstrates a practical full-stack workflow with server-side proces
 
 ## Features
 
+- Sign in with email or Google, self-service accounts with admin approval, and password resets
 - Member CRUD and profile management
 - Attendance and reporting
 - Event scheduling and management
@@ -72,6 +73,8 @@ Add screenshots of:
 
 ### Backend
 
+The API needs a PostgreSQL database and a few environment variables. See [backend/README.md](backend/README.md) for the full setup, including Google sign-in and email.
+
 ```bash
 cd backend
 mvn spring-boot:run
@@ -107,6 +110,7 @@ NODE_PATH=/tmp/cms-test-tools/node_modules node --experimental-vm-modules tests/
 NODE_PATH=/tmp/cms-test-tools/node_modules node --experimental-vm-modules tests/events.cjs
 NODE_PATH=/tmp/cms-test-tools/node_modules node --experimental-vm-modules tests/dashboard.cjs
 NODE_PATH=/tmp/cms-test-tools/node_modules node --experimental-vm-modules tests/api.cjs
+NODE_PATH=/tmp/cms-test-tools/node_modules node --experimental-vm-modules tests/auth.cjs
 ```
 
 ## Deployment

@@ -4,6 +4,7 @@ import {
   setFormFeedback,
 } from "./feedback.js";
 import { requireAuth } from "./auth.js";
+import { loadAccount, setupAccount, showSignups } from "./account.js";
 import { clearInputValidation } from "./forms.js";
 import { apiEndpoints, apiRequest, getApiBaseUrl } from "./api.js";
 import {
@@ -12,6 +13,7 @@ import {
   resetAppData,
   normalizeArray,
   resourceStatus,
+  canView,
 } from "./state.js";
 import {
   setDataBadge,
@@ -88,7 +90,7 @@ async function performSync() {
     loadedApiBase = apiBase;
   }
 
-  const resourceKeys = Object.keys(apiEndpoints);
+  const resourceKeys = Object.keys(apiEndpoints).filter(canView);
 
   resourceKeys.forEach((key) => {
     resourceStatus[key].phase = "loading";
@@ -222,7 +224,10 @@ async function initializeApp() {
   setupSettingsActions(syncAppData);
   setupAddRecordShortcut();
   setApiStatus("Syncing with API...");
-  await syncAppData();
+  setupAccount(refreshAfterMutation);
+  // The account decides which information may be requested.
+  const account = await loadAccount();
+  await Promise.all([showSignups(account), syncAppData()]);
 }
 
 initializeApp();

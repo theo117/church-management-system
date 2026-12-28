@@ -1,12 +1,10 @@
 package com.churchmanagement.api.security;
 
-import com.churchmanagement.api.domain.Member;
-import com.churchmanagement.api.repository.MemberRepository;
-import org.springframework.security.core.userdetails.*;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import com.churchmanagement.api.repository.MemberRepository;
 
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
@@ -18,19 +16,9 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email)
-            throws UsernameNotFoundException {
-
-        Member member = memberRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new UsernameNotFoundException("User not found"));
-
-        return User.builder()
-                .username(member.getEmail())
-                .password(member.getPasswordHash())
-                .authorities(List.of(
-                        new SimpleGrantedAuthority("ROLE_" + member.getRole().name())))
-                .disabled(!member.isEnabled())
-                .build();
+    public AccountPrincipal loadUserByUsername(String email) {
+        return memberRepository.findByEmail(email)
+                .map(AccountPrincipal::new)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 }

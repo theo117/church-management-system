@@ -91,6 +91,15 @@ export function validateForm(form) {
   return reportFormValidity(form);
 }
 
+export function validateNewPassword(form, password, confirmation) {
+  if (!validateForm(form)) return false;
+  if (password.value.length < 10)
+    password.setCustomValidity("Use at least 10 characters.");
+  if (confirmation.value !== password.value)
+    confirmation.setCustomValidity("The passwords do not match.");
+  return reportFormValidity(form);
+}
+
 export function setupRecordForm({
   formId,
   recordIdInputId,

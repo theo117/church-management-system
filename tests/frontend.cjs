@@ -143,7 +143,7 @@ process.chdir(path.resolve(__dirname, ".."));
   const { loadModule } = createModuleLoader(dom);
   await loadModule("js/app.js");
   await settle();
-  assert.equal(requests.length, 12);
+  assert.equal(requests.length, 13); // 12 resources plus the signed-in account
   assert.match(el("memberTableBody").textContent, /Zoe/);
   assert.match(el("attendanceCards").textContent, /No attendance/);
   assert.match(el("reportCards").textContent, /No reports/);

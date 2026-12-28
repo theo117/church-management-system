@@ -10,6 +10,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+import java.time.Instant;
+
 @Entity
 public class Member {
 
@@ -44,6 +46,14 @@ private String passwordHash;
 private Role role = Role.MEMBER;
 
 private boolean enabled = true;
+
+    // False while a self-service sign-up waits for an administrator.
+    @Column(nullable = false)
+    private boolean approved = true;
+
+    private String googleSubject;
+
+    private Instant passwordChangedAt;
 
     public Long getId() {
         return id;
@@ -120,5 +130,29 @@ public boolean isEnabled() {
 public void setEnabled(boolean enabled) {
     this.enabled = enabled;
 }
+
+    public boolean isApproved() {
+        return approved;
+    }
+
+    public void setApproved(boolean approved) {
+        this.approved = approved;
+    }
+
+    public String getGoogleSubject() {
+        return googleSubject;
+    }
+
+    public void setGoogleSubject(String googleSubject) {
+        this.googleSubject = googleSubject;
+    }
+
+    public Instant getPasswordChangedAt() {
+        return passwordChangedAt;
+    }
+
+    public void setPasswordChangedAt(Instant passwordChangedAt) {
+        this.passwordChangedAt = passwordChangedAt;
+    }
 }
 

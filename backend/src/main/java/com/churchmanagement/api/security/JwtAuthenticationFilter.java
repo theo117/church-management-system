@@ -4,7 +4,6 @@ import java.io.IOException;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
@@ -58,9 +57,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            UserDetails user = userDetailsService.loadUserByUsername(username);
+            AccountPrincipal user = userDetailsService.loadUserByUsername(username);
 
-            if (!user.isEnabled() || !jwtService.isTokenValid(jwt, user)) {
+            if (!user.isEnabled() || !jwtService.isTokenValid(jwt, user)
+                    || !user.acceptsTokenIssuedAt(jwtService.extractIssuedAt(jwt))) {
                 reject(response);
                 return;
             }

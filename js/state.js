@@ -29,3 +29,15 @@ export function normalizeArray(value, fallback) {
 export const resourceStatus = Object.fromEntries(
   Object.keys(mockData).map((key) => [key, { phase: "idle", error: "" }]),
 );
+
+// The API refuses these to ordinary members, so the app does not request them.
+const staffOnlyResources = ["donations", "funds", "careAlerts"];
+let staffAccess = true;
+
+export function setStaffAccess(isStaff) {
+  staffAccess = isStaff;
+}
+
+export function canView(resourceKey) {
+  return staffAccess || !staffOnlyResources.includes(resourceKey);
+}

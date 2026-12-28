@@ -22,14 +22,17 @@ import com.churchmanagement.api.repository.ReportMetricRepository;
 import com.churchmanagement.api.repository.VolunteerUpdateRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Component
+@Order(1)
 public class DataInitializer implements CommandLineRunner {
     private final boolean seedData;
+    private final PasswordPolicy passwordPolicy;
 
     private final MemberRepository memberRepository;
     private final AttendanceServiceRepository attendanceServiceRepository;
@@ -44,6 +47,7 @@ public class DataInitializer implements CommandLineRunner {
 
     public DataInitializer(
         @Value("${app.seed-data:false}") boolean seedData,
+        PasswordPolicy passwordPolicy,
         MemberRepository memberRepository,
         AttendanceServiceRepository attendanceServiceRepository,
         AttendanceTrendPointRepository attendanceTrendPointRepository,
@@ -56,6 +60,7 @@ public class DataInitializer implements CommandLineRunner {
         ReportMetricRepository reportMetricRepository
     ) {
         this.seedData = seedData;
+        this.passwordPolicy = passwordPolicy;
         this.memberRepository = memberRepository;
         this.attendanceServiceRepository = attendanceServiceRepository;
         this.attendanceTrendPointRepository = attendanceTrendPointRepository;
@@ -79,12 +84,12 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         memberRepository.saveAll(List.of(
-            new Member("Maria Johnson", "active", "Worship", "Hope Circle", "Feb 9"),
-            new Member("David Kim", "new", "Youth", "Ignite", "Feb 2"),
-            new Member("Anna Garcia", "inactive", "Outreach", "Bridge", "Dec 21"),
-            new Member("Samuel Reed", "active", "Men", "Iron Group", "Feb 9"),
-            new Member("Grace Osei", "active", "Children", "Sunflower", "Feb 9"),
-            new Member("Lucas Brown", "new", "Media", "Launch", "Jan 26")
+            member("Maria Johnson", "maria.johnson@example.com", "active", "Worship", "Hope Circle", "Feb 9"),
+            member("David Kim", "david.kim@example.com", "new", "Youth", "Ignite", "Feb 2"),
+            member("Anna Garcia", "anna.garcia@example.com", "inactive", "Outreach", "Bridge", "Dec 21"),
+            member("Samuel Reed", "samuel.reed@example.com", "active", "Men", "Iron Group", "Feb 9"),
+            member("Grace Osei", "grace.osei@example.com", "active", "Children", "Sunflower", "Feb 9"),
+            member("Lucas Brown", "lucas.brown@example.com", "new", "Media", "Launch", "Jan 26")
         ));
 
         attendanceServiceRepository.saveAll(List.of(
@@ -156,5 +161,13 @@ public class DataInitializer implements CommandLineRunner {
             new ReportMetric("Giving Consistency", "72% recurring donors"),
             new ReportMetric("Small Group Participation", "61% of adults")
         ));
+    }
+
+    private Member member(String name, String email, String status, String ministry,
+            String smallGroup, String lastAttended) {
+        Member member = new Member(name, status, ministry, smallGroup, lastAttended);
+        member.setEmail(email);
+        passwordPolicy.setUnusablePassword(member);
+        return member;
     }
 }

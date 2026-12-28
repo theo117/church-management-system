@@ -46,6 +46,7 @@ export function showToast(message, type = "success") {
 }
 
 export function getRequestErrorMessage(error) {
+  if (error.detail) return error.detail;
   if (error.name === "AbortError")
     return "The request timed out. Please try again.";
   if (error.message === "Session expired" || error.message === "HTTP 401")

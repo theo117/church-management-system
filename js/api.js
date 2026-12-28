@@ -32,7 +32,12 @@ export function setApiBaseUrl(url) {
 async function requestJson(
   url,
   options,
-  { token, onUnauthorized, ignoreResponseBody = false } = {},
+  {
+    token,
+    onUnauthorized,
+    ignoreResponseBody = false,
+    readErrorDetails = false,
+  } = {},
 ) {
   const controller = new AbortController();
   const abortFromCaller = () => controller.abort(options.signal.reason);
@@ -56,7 +61,13 @@ async function requestJson(
       return;
     }
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+      const error = new Error(`HTTP ${response.status}`);
+      if (readErrorDetails) {
+        const details = await response.json().catch(() => null);
+        error.code = details?.code;
+        if (error.code) error.detail = details.message;
+      }
+      throw error;
     }
     if (response.status === 204 || ignoreResponseBody) {
       return null;
@@ -73,16 +84,29 @@ export async function apiRequest(endpoint, options = {}, responseOptions = {}) {
     token: getToken(),
     onUnauthorized: logout,
     ignoreResponseBody: responseOptions.ignoreResponseBody,
+    readErrorDetails: responseOptions.readErrorDetails,
   });
 }
 
+// Sign-in uses the default API regardless of saved settings, except on a
+// developer's own machine, where the saved URL can point to a local backend.
+function getAuthBaseUrl() {
+  return ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? getApiBaseUrl()
+    : DEFAULT_API_BASE;
+}
+
+// Signed-out requests: a rejection stays on the form instead of logging out.
+export async function authRequest(path, payload) {
+  return requestJson(
+    `${getAuthBaseUrl()}/auth${path}`,
+    payload ? { method: "POST", body: JSON.stringify(payload) } : {},
+    { readErrorDetails: true },
+  );
+}
+
 export async function requestLogin(credentials) {
-  // Login has always used the default API, independently of saved settings.
-  // A rejected login stays on the form; authenticated requests log out on 401.
-  return requestJson(`${DEFAULT_API_BASE}/auth/login`, {
-    method: "POST",
-    body: JSON.stringify(credentials),
-  });
+  return authRequest("/login", credentials);
 }
 
 export async function saveRecord(endpoint, recordId, payload) {

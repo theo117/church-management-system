@@ -3,8 +3,9 @@
 The frontend remains plain HTML, CSS, and JavaScript, with no build step or runtime dependencies. Serve the repository over HTTP(S), for example `python3 -m http.server 8000`, and open `http://localhost:8000`. Native ES modules require a web server rather than opening HTML with `file://`.
 
 - `app.js`: entry point, API synchronization, normalization dispatch, rendering coordination, and delegated action routing.
-- `api.js`: endpoint definitions, shared JSON transport, authentication policies, and `saveRecord`/`deleteRecord` request helpers. Login retains its fixed default URL; authenticated requests use the saved API base.
+- `api.js`: endpoint definitions, shared JSON transport, authentication policies, and `saveRecord`/`deleteRecord` request helpers. Sign-in retains its fixed default URL, except when the site is opened on `localhost`, where it uses the saved API base like all other requests.
 - `auth.js`: token storage, login guard, and logout; also imported by the existing `login.js`.
+- `account.js`: signed-in account, sign out, password change, and approval of new accounts. Ordinary members get a read-only view without donations, funds, or care alerts; the API enforces the same rules.
 - `state.js`: shared data and empty fallback records. `resetAppData()` replaces state; ES module imports observe the current value.
 - `dashboard.js`: six live dashboard panels, individual request states, retries, and refresh controls.
 - `attendance.js`, `reports.js`: their respective view renderers.

@@ -85,7 +85,8 @@ class SecurityIntegrationTest {
 
         for (String[] resource : resources) {
             mockMvc.perform(get(resource[0]).header("Authorization", "Bearer " + token))
-                    .andExpect(status().isOk());
+                    .andExpect(resource[0].equals("/api/donations")
+                            ? status().isForbidden() : status().isOk());
             mockMvc.perform(apiRequest(HttpMethod.POST, resource[0], token, resource[1]))
                     .andExpect(status().isForbidden());
             mockMvc.perform(apiRequest(HttpMethod.PUT, resource[0] + "/1", token, resource[1]))
@@ -94,8 +95,6 @@ class SecurityIntegrationTest {
                     .andExpect(status().isForbidden());
         }
 
-        mockMvc.perform(get("/api/funds").header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk());
         mockMvc.perform(get("/api/admin").header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
     }
@@ -224,12 +223,34 @@ class SecurityIntegrationTest {
         String token = tokenFor(member);
         for (String path : new String[]{
                 "/api/dashboard/kpis", "/api/dashboard/attendance-trend", "/api/events/upcoming",
-                "/api/care/alerts", "/api/attendance/services", "/api/funds", "/api/reports",
-                "/api/events", "/api/donations", "/api/volunteers", "/api/communications"}) {
+                "/api/attendance/services", "/api/reports",
+                "/api/events", "/api/volunteers", "/api/communications"}) {
             mockMvc.perform(get(path).header("Authorization", "Bearer " + token))
                     .andExpect(status().isOk());
             mockMvc.perform(get(path)).andExpect(MockMvcResultMatchers.status().isUnauthorized());
         }
+    }
+
+    @Test
+    void givingAndCareAlertsAreStaffOnly() throws Exception {
+        for (String path : new String[]{"/api/donations", "/api/funds", "/api/care/alerts"}) {
+            mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
+            mockMvc.perform(get(path).header("Authorization", "Bearer " + tokenFor(member)))
+                    .andExpect(status().isForbidden());
+            for (Role role : Role.values()) {
+                if (role != Role.MEMBER) {
+                    Member staff = saveMember(role + "-" + UUID.randomUUID() + "@example.test", role);
+                    mockMvc.perform(get(path).header("Authorization", "Bearer " + tokenFor(staff)))
+                            .andExpect(status().isOk());
+                }
+            }
+        }
+        String giving = "$[?(@.label == 'Monthly Giving')]";
+        mockMvc.perform(get("/api/dashboard/kpis").header("Authorization", "Bearer " + tokenFor(member)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.length()").value(3))
+                .andExpect(MockMvcResultMatchers.jsonPath(giving).isEmpty());
+        mockMvc.perform(get("/api/dashboard/kpis").header("Authorization", "Bearer " + tokenFor(treasurer)))
+                .andExpect(MockMvcResultMatchers.jsonPath(giving).isNotEmpty());
     }
 
     private Member saveMember(String email, Role role) {

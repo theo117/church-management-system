@@ -1,6 +1,7 @@
 package com.churchmanagement.api.security;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Date;
 import java.util.Locale;
 
@@ -69,6 +70,11 @@ public class JwtService {
     public String extractUsername(String token) {
 
         return extractClaims(token).getSubject();
+    }
+
+    public Instant extractIssuedAt(String token) {
+        Date issuedAt = extractClaims(token).getIssuedAt();
+        return issuedAt == null ? null : issuedAt.toInstant();
     }
 
     public boolean isTokenValid(String token, UserDetails user) {

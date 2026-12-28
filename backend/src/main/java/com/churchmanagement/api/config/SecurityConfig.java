@@ -2,6 +2,7 @@ package com.churchmanagement.api.config;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,41 +23,26 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import com.churchmanagement.api.security.CustomUserDetailsService;
 import com.churchmanagement.api.security.JwtAuthenticationFilter;
 
-
+import jakarta.servlet.DispatcherType;
 
 @Configuration
 public class SecurityConfig {
 
+    // The single CORS policy for the API. Spring Security applies it before any controller.
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins}") List<String> allowedOrigins) {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(allowedOrigins);
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(false);
 
-@Bean
-CorsConfigurationSource corsConfigurationSource() {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
 
-    CorsConfiguration configuration = new CorsConfiguration();
-
-    configuration.setAllowedOrigins(List.of(
-            "http://127.0.0.1:5500",
-            "http://localhost:5500"
-    ));
-
-    configuration.setAllowedMethods(List.of(
-            "GET",
-            "POST",
-            "PUT",
-            "DELETE",
-            "OPTIONS"
-    ));
-
-    configuration.setAllowedHeaders(List.of("*"));
-
-    configuration.setAllowCredentials(false);
-
-    UrlBasedCorsConfigurationSource source =
-            new UrlBasedCorsConfigurationSource();
-
-    source.registerCorsConfiguration("/**", configuration);
-
-    return source;
-}
     @Bean
     AuthenticationProvider authenticationProvider(
             CustomUserDetailsService userDetailsService,
@@ -85,10 +71,15 @@ CorsConfigurationSource corsConfigurationSource() {
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
+        // Without this, every error page is replaced by a 401 and users are logged out.
+        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
         .requestMatchers(
                 "/api/auth/**",
                 "/actuator/health"
         ).permitAll()
+
+        .requestMatchers("/api/account", "/api/account/**").authenticated()
 
         .requestMatchers("/api/admin/**")
         .hasRole("ADMIN")
@@ -106,6 +97,11 @@ CorsConfigurationSource corsConfigurationSource() {
         .requestMatchers(HttpMethod.DELETE,
                 "/api/members/**", "/api/events/**", "/api/donations/**",
                 "/api/volunteers/**", "/api/communications/**")
+        .hasAnyRole("ADMIN", "PASTOR", "SECRETARY", "TREASURER")
+
+        // Giving and pastoral care are private: members cannot read them.
+        .requestMatchers(HttpMethod.GET,
+                "/api/donations/**", "/api/funds/**", "/api/care/**")
         .hasAnyRole("ADMIN", "PASTOR", "SECRETARY", "TREASURER")
 
         .requestMatchers(HttpMethod.GET, "/api/**")

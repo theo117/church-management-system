@@ -10,12 +10,14 @@ NODE_PATH=/tmp/cms-test-tools/node_modules node --experimental-vm-modules tests/
 NODE_PATH=/tmp/cms-test-tools/node_modules node --experimental-vm-modules tests/events.cjs
 NODE_PATH=/tmp/cms-test-tools/node_modules node --experimental-vm-modules tests/dashboard.cjs
 NODE_PATH=/tmp/cms-test-tools/node_modules node --experimental-vm-modules tests/api.cjs
+NODE_PATH=/tmp/cms-test-tools/node_modules node --experimental-vm-modules tests/auth.cjs
 ```
 
 - `frontend.cjs`: startup, accessible form names, table sorting/search, filter persistence, member editing, validation, donation cents, create/edit/delete, confirmation, busy controls, duplicate-submit prevention, success/error toasts, retained drafts and data, refresh failure feedback, settings URL validation, and mobile Escape/focus behavior.
 - `events.cjs`: Events loading and CRUD, capacity validation, cancellation, response handling, failures/retry, duplicate submissions, and stale requests.
 - `dashboard.cjs`: six API panels, attendance scaling, recent donations, loading/empty/error states, fallback data, retries, and navigation refresh.
 - `api.cjs`: request headers and URLs, mutation payloads, empty delete responses, HTTP/network failures, authentication, and login success/failure.
+- `auth.cjs`: account creation, password links, Google sign-in, approvals, password changes, sign out, and the read-only member view.
 - `helpers.cjs`: reusable isolated module loader.
 
 `refactor-regression.cjs` remains a compatibility entry point for the frontend suite. The old exact-markup comparison was superseded by the explicitly requested UI enhancements.

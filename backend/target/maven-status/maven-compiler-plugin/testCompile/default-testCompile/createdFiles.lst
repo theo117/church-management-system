@@ -1,1 +1,4 @@
 com/churchmanagement/api/service/DonationPrecisionTest.class
+com/churchmanagement/api/security/JwtServiceTest$JwtServiceConfiguration.class
+com/churchmanagement/api/security/SecurityIntegrationTest.class
+com/churchmanagement/api/security/JwtServiceTest.class
