@@ -15,6 +15,8 @@ import com.churchmanagement.api.dto.MemberDetailsResponse;
 import com.churchmanagement.api.dto.MemberRequest;
 import com.churchmanagement.api.service.MemberService;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestController
 @RequestMapping("/api/members")
 public class MemberController {
@@ -26,13 +28,23 @@ public class MemberController {
     }
 
     @GetMapping
-    public List<MemberDetailsResponse> getAllMembers() {
-        return memberService.getAllMembers();
+    public List<MemberDetailsResponse> getAllMembers(HttpServletRequest request) {
+        return memberService.getAllMembers().stream()
+                .map(member -> visibleTo(request, member))
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public MemberDetailsResponse getMember(@PathVariable Long id) {
-        return memberService.getMember(id);
+    public MemberDetailsResponse getMember(@PathVariable Long id, HttpServletRequest request) {
+        return visibleTo(request, memberService.getMember(id));
+    }
+
+    // Members see the directory, but no email address except their own.
+    private static MemberDetailsResponse visibleTo(
+            HttpServletRequest request, MemberDetailsResponse member) {
+        boolean hideEmail = request.isUserInRole("MEMBER")
+                && !request.getRemoteUser().equals(member.email());
+        return hideEmail ? member.withoutEmail() : member;
     }
 
     @PostMapping

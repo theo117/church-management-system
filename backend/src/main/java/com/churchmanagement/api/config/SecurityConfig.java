@@ -99,9 +99,9 @@ public class SecurityConfig {
                 "/api/volunteers/**", "/api/communications/**")
         .hasAnyRole("ADMIN", "PASTOR", "SECRETARY", "TREASURER")
 
-        // Giving and pastoral care are private: members cannot read them.
+        // Giving, pastoral care and reports are private: members cannot read them.
         .requestMatchers(HttpMethod.GET,
-                "/api/donations/**", "/api/funds/**", "/api/care/**")
+                "/api/donations/**", "/api/funds/**", "/api/care/**", "/api/reports/**")
         .hasAnyRole("ADMIN", "PASTOR", "SECRETARY", "TREASURER")
 
         .requestMatchers(HttpMethod.GET, "/api/**")

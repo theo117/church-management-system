@@ -82,7 +82,7 @@ async function requestJson(
 export async function apiRequest(endpoint, options = {}, responseOptions = {}) {
   return requestJson(`${getApiBaseUrl()}${endpoint}`, options, {
     token: getToken(),
-    onUnauthorized: logout,
+    onUnauthorized: responseOptions.stayOnUnauthorized ? undefined : logout,
     ignoreResponseBody: responseOptions.ignoreResponseBody,
     readErrorDetails: responseOptions.readErrorDetails,
   });

@@ -12,4 +12,9 @@ public record MemberDetailsResponse(
         String lastAttended,
         Role role,
         boolean enabled
-) {}
+) {
+    public MemberDetailsResponse withoutEmail() {
+        return new MemberDetailsResponse(
+                id, name, null, status, ministry, smallGroup, lastAttended, role, enabled);
+    }
+}

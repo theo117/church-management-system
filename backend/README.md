@@ -21,7 +21,7 @@ Set `JWT_SECRET` in the backend runtime environment to a strong random value of 
 
 - **First administrator:** set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first start. The old built-in password `ChangeMe123!` is no longer accepted for any account. If the administrator still has it, set `ADMIN_PASSWORD` and restart once.
 - **New accounts:** a person enters a name and email, chooses a password through an emailed link, and then waits for approval. Administrators approve accounts under Settings > New Accounts.
-- **Private information:** donations, fund totals, the "Monthly Giving" figure and care alerts are only available to staff (administrator, pastor, secretary, treasurer), not to members.
+- **Private information:** donations, fund totals, the "Monthly Giving" figure, care alerts and reports are only available to staff (administrator, pastor, secretary, treasurer), not to members. Members also see no email address in the directory except their own.
 - **Members added by staff** are already approved. They choose a password with "Create account" or "Forgot password?", or use Google.
 
 ### Google sign-in

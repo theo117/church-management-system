@@ -112,7 +112,9 @@ export function setupAccount(refreshData) {
 
 export async function loadAccount() {
   try {
-    const account = await apiRequest("/account");
+    // An API without this endpoint answers 401. If the session really has expired,
+    // the requests that follow will sign the user out.
+    const account = await apiRequest("/account", {}, { stayOnUnauthorized: true });
     if (!account?.role) return null;
     byId("accountName").textContent =
       `Signed in as ${account.name} (${account.email})`;

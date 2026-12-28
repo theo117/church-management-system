@@ -5,7 +5,7 @@ The frontend remains plain HTML, CSS, and JavaScript, with no build step or runt
 - `app.js`: entry point, API synchronization, normalization dispatch, rendering coordination, and delegated action routing.
 - `api.js`: endpoint definitions, shared JSON transport, authentication policies, and `saveRecord`/`deleteRecord` request helpers. Sign-in retains its fixed default URL, except when the site is opened on `localhost`, where it uses the saved API base like all other requests.
 - `auth.js`: token storage, login guard, and logout; also imported by the existing `login.js`.
-- `account.js`: signed-in account, sign out, password change, and approval of new accounts. Ordinary members get a read-only view without donations, funds, or care alerts; the API enforces the same rules.
+- `account.js`: signed-in account, sign out, password change, and approval of new accounts. Ordinary members get a read-only view without donations, funds, care alerts, or reports; the API enforces the same rules.
 - `state.js`: shared data and empty fallback records. `resetAppData()` replaces state; ES module imports observe the current value.
 - `dashboard.js`: six live dashboard panels, individual request states, retries, and refresh controls.
 - `attendance.js`, `reports.js`: their respective view renderers.

@@ -31,7 +31,7 @@ export const resourceStatus = Object.fromEntries(
 );
 
 // The API refuses these to ordinary members, so the app does not request them.
-const staffOnlyResources = ["donations", "funds", "careAlerts"];
+const staffOnlyResources = ["donations", "funds", "careAlerts", "reports"];
 let staffAccess = true;
 
 export function setStaffAccess(isStaff) {

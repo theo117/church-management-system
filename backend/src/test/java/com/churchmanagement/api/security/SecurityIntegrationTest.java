@@ -223,7 +223,7 @@ class SecurityIntegrationTest {
         String token = tokenFor(member);
         for (String path : new String[]{
                 "/api/dashboard/kpis", "/api/dashboard/attendance-trend", "/api/events/upcoming",
-                "/api/attendance/services", "/api/reports",
+                "/api/attendance/services",
                 "/api/events", "/api/volunteers", "/api/communications"}) {
             mockMvc.perform(get(path).header("Authorization", "Bearer " + token))
                     .andExpect(status().isOk());
@@ -232,8 +232,9 @@ class SecurityIntegrationTest {
     }
 
     @Test
-    void givingAndCareAlertsAreStaffOnly() throws Exception {
-        for (String path : new String[]{"/api/donations", "/api/funds", "/api/care/alerts"}) {
+    void givingCareAlertsAndReportsAreStaffOnly() throws Exception {
+        for (String path : new String[]{
+                "/api/donations", "/api/funds", "/api/care/alerts", "/api/reports"}) {
             mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
             mockMvc.perform(get(path).header("Authorization", "Bearer " + tokenFor(member)))
                     .andExpect(status().isForbidden());
@@ -251,6 +252,25 @@ class SecurityIntegrationTest {
                 .andExpect(MockMvcResultMatchers.jsonPath(giving).isEmpty());
         mockMvc.perform(get("/api/dashboard/kpis").header("Authorization", "Bearer " + tokenFor(treasurer)))
                 .andExpect(MockMvcResultMatchers.jsonPath(giving).isNotEmpty());
+    }
+
+    @Test
+    void membersOnlySeeTheirOwnEmail() throws Exception {
+        String memberToken = "Bearer " + tokenFor(member);
+        String emails = mockMvc.perform(get("/api/members").header("Authorization", memberToken))
+                .andExpect(status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[*].name").isNotEmpty())
+                .andReturn().getResponse().getContentAsString();
+        assertEquals(java.util.List.of(member.getEmail()),
+                com.jayway.jsonpath.JsonPath.read(emails, "$[?(@.email != null)].email"));
+
+        String other = "/api/members/" + treasurer.getId();
+        mockMvc.perform(get(other).header("Authorization", memberToken))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.email").isEmpty());
+        mockMvc.perform(get("/api/members/" + member.getId()).header("Authorization", memberToken))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.email").value(member.getEmail()));
+        mockMvc.perform(get(other).header("Authorization", "Bearer " + tokenFor(administrator)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.email").value(treasurer.getEmail()));
     }
 
     private Member saveMember(String email, Role role) {

@@ -205,6 +205,17 @@ async function openPage(file, { hash = "", respond, token }) {
   page.el("logoutBtn").click();
   assert.equal(page.w.localStorage.getItem("cms_jwt"), null);
 
+  // An older API has no /account endpoint and answers 401.
+  page = await openPage("index.html", {
+    respond: (endpoint) => endpoint === "/account" && [401, null],
+    token: "t",
+  });
+  assert.equal(page.w.localStorage.getItem("cms_jwt"), "t");
+  assert.equal(page.el("dataSourceBadge").textContent, "Data: API");
+  // A session that has really expired still signs out.
+  page = await openPage("index.html", { respond: () => [401, null], token: "t" });
+  assert.equal(page.w.localStorage.getItem("cms_jwt"), null);
+
   page = await openPage("index.html", { respond: account("MEMBER"), token: "t" });
   assert.equal(page.el("signupPanel").hidden, true);
   assert.ok(page.w.document.body.classList.contains("read-only"));
@@ -213,7 +224,7 @@ async function openPage(file, { hash = "", respond, token }) {
   await page.settle();
   const requested = page.requests.map((r) => r.endpoint);
   assert.equal(requested.filter((e) => e === "/dashboard/kpis").length, 2);
-  for (const endpoint of ["/donations", "/funds", "/care/alerts"])
+  for (const endpoint of ["/donations", "/funds", "/care/alerts", "/reports"])
     assert.ok(!requested.includes(endpoint), endpoint);
   assert.equal(page.el("dataSourceBadge").textContent, "Data: API");
   assert.match(page.el("dashboardStatus").textContent, /up to date/);
